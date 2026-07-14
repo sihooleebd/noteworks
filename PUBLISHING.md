@@ -8,7 +8,8 @@ Checklist for submitting a version of Noteworks to the
 
 1. **Bump the version** everywhere — it appears in more than typst.toml:
    - `typst.toml` (`version = "X.Y.Z"`)
-   - `template/main.typ` and all `template/content/**/*.typ` import strings
+   - `template/main.typ` import string (plus the sample import shown in
+     its Getting Started block)
    - `lib.typ` header comment, `README.md` code blocks
    - `.github/workflows/ci.yml` (symlink path + typst-version if bumped)
 

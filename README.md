@@ -4,12 +4,15 @@ The *Noteworthy* framework as a Typst package: modular educational
 documents with structured chapters, themed content blocks (definitions,
 theorems, examples, problems), and 2D/3D plotting built on CeTZ.
 
-A Noteworks project is just two things, both importing the package:
+A Noteworks project is a single file — `main.typ` holds the
+configuration, the structure, and (if you like) the pages themselves.
+As your notes grow, split pages out into one file per page and
+`#include` them:
 
 ```
 my-notes/
 ├── main.typ      # your book: configuration + structure
-└── content/      # one file per page
+└── content/      # optional: one file per page
 ```
 
 ## Usage
@@ -22,8 +25,9 @@ cd my-notes
 typst compile main.typ
 ```
 
-The scaffolded project is the demo book — 12 chapters that double as the
-module reference. Strip it down and make it yours.
+The scaffolded project is the demo book — 12 chapters that double as
+the module reference, all in one `main.typ`. Strip it down and make it
+yours.
 
 ### Local development
 
@@ -56,7 +60,9 @@ ln -s /path/to/this/repo ~/Library/Application\ Support/typst/packages/preview/n
 #toc()
 
 #chapter("My First Chapter", summary: "What this chapter covers.")
-#page("Some Page")[#include "content/0/1.typ"]
+#page("Some Page")[
+  #definition("Inline")[Page bodies can live right here...]
+]
 #page("Another Page")[#include "content/0/2.typ"]
 ```
 
@@ -67,7 +73,8 @@ renumbers on the next compile. Leave out `#cover()`, `#preface[..]`, or
 pass only what you change (fonts, numbering padding, block design,
 solution visibility, ...).
 
-Every content page starts with:
+If you split pages into separate files, start each file with the same
+import:
 
 ```typst
 #import "@preview/noteworks:0.2.0": *
