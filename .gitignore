@@ -1,0 +1,11 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Build outputs (thumbnail.png is tracked — required for Universe)
+*.pdf
+
+# Editors
+.vscode/
+.idea/
+*.swp
