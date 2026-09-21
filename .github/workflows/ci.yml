@@ -17,7 +17,7 @@ jobs:
       - name: Link package into local preview cache
         run: |
           mkdir -p ~/.local/share/typst/packages/preview/noteworks
-          ln -s "$PWD" ~/.local/share/typst/packages/preview/noteworks/0.2.0
+          ln -s "$PWD" ~/.local/share/typst/packages/preview/noteworks/0.3.0
 
       - name: Compile demo template
         run: typst compile template/main.typ /tmp/demo.pdf
@@ -28,6 +28,6 @@ jobs:
       - name: Scaffold and compile a fresh project
         run: |
           cd "$(mktemp -d)"
-          typst init @preview/noteworks:0.2.0 smoke
+          typst init @preview/noteworks:0.3.0 smoke
           cd smoke
           typst compile main.typ out.pdf

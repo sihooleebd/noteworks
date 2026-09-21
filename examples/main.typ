@@ -3,7 +3,7 @@
 // =====================================================
 // This example lives inside the package repo, so it imports the
 // package entrypoint RELATIVELY (../lib.typ) instead of
-// "@preview/noteworks:0.2.0" - it compiles from a fresh clone with
+// "@preview/noteworks:0.3.0" - it compiles from a fresh clone with
 // no package installation and never needs a version bump.
 //
 // Compile from the package root:

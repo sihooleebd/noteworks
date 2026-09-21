@@ -20,7 +20,7 @@ my-notes/
 Scaffold a project (Typst downloads the package automatically):
 
 ```bash
-typst init @preview/noteworks:0.2.0 my-notes
+typst init @preview/noteworks:0.3.0 my-notes
 cd my-notes
 typst compile main.typ
 ```
@@ -37,7 +37,7 @@ package cache — Typst prefers it over the registry download:
 ```bash
 # macOS data dir; use ~/.local/share/typst/packages on Linux
 mkdir -p ~/Library/Application\ Support/typst/packages/preview/noteworks
-ln -s /path/to/this/repo ~/Library/Application\ Support/typst/packages/preview/noteworks/0.2.0
+ln -s /path/to/this/repo ~/Library/Application\ Support/typst/packages/preview/noteworks/0.3.0
 ```
 
 ## Authoring
@@ -45,7 +45,7 @@ ln -s /path/to/this/repo ~/Library/Application\ Support/typst/packages/preview/n
 `main.typ` configures the document and declares the whole book:
 
 ```typst
-#import "@preview/noteworks:0.2.0": *
+#import "@preview/noteworks:0.3.0": *
 
 #show: noteworthy.with(
   title: "My Notes",
@@ -77,12 +77,46 @@ If you split pages into separate files, start each file with the same
 import:
 
 ```typst
-#import "@preview/noteworks:0.2.0": *
+#import "@preview/noteworks:0.3.0": *
 ```
 
 That single import provides the themed blocks (`definition`, `theorem`,
 `example`, `note`, `proof`, `solution`, ...) and the qualified modules
 (`canvas`, `graph`, `shape`, `data`, `combi`, `dsa`, `trees`, `timeline`).
+
+### Labels and references
+
+Give a block a `label:` and name it with `@` from anywhere in the book:
+
+```typst
+#theorem("Pythagoras", label: "pythagoras")[ $a^2 + b^2 = c^2$ ]
+
+By @pythagoras, the hypotenuse is the longest side.
+```
+
+The reference reads as the block's heading does ("Theorem 3"), in the
+block's colour, and links to it; from another page it adds where to look
+("Theorem 3 in Chapter 02.01"). Pass `number-blocks: true` to `noteworthy`
+to number blocks, `block-numbering: "chapter"` or `"document"` to make the
+number carry more of its address, and `ref-format: "number-only"` to drop
+the page from references. A solution counts within the block it is in, and
+a labelled one reads "Solution 2 of Example 1". A label nobody defined
+shows as `?name` in red rather than failing the compile.
+
+### Drawing
+
+`shape` builds geometry -- points, segments, lines, circles, arcs, angles,
+polygons, `polyline` for an open path, `brace` for measuring a span, and
+`text-at` for putting any content at a coordinate -- and a canvas draws it:
+`canvas.cartesian-canvas`, `polar-canvas`, `trig-canvas` in the plane,
+`space-canvas` in three dimensions. `arc` and `angle` take either points or
+angles; points may be `(x, y)` or `(x, y, z)` tuples anywhere.
+
+`space-canvas` has a camera (`azimuth`, `elevation`, `projection:
+"perspective"`), sorts everything it draws by depth, and takes every flat
+shape as well as 3D points, vectors, `graph.parametric` curves that return
+three numbers, and `graph.surface` -- a parametric surface drawn as shaded
+facets. The scaffolded demo book shows each of these.
 
 ## Examples
 

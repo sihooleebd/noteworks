@@ -1,6 +1,6 @@
 [package]
 name = "noteworks"
-version = "0.2.0"
+version = "0.3.0"
 entrypoint = "lib.typ"
 authors = ["Sihoo Lee <@sihooleebd>", "Hojun Lee"]
 license = "MIT"

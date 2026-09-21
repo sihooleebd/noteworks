@@ -10,7 +10,7 @@
 // TOC) follow document order automatically - insert, remove, or
 // reorder freely.
 
-#import "@preview/noteworks:0.2.0": *
+#import "@preview/noteworks:0.3.0": *
 
 #show: noteworthy.with(
   title: "Noteworthy Framework",
@@ -18,6 +18,7 @@
   authors: ("Lee Sihoo", "Lee Hojun"),
   affiliation: "Noteworthy",
   theme: "aether", // any name from the built-in schemes
+  number-blocks: true, // "Theorem 1", so @label can name it; off by default
 )
 
 #cover()
@@ -86,7 +87,7 @@ This documentation is organized by module — each chapter of this book demonstr
 #theorem("Getting Started")[
   Everything in this book comes from one import at the top of `main.typ`:
   ```typst
-  #import "@preview/noteworks:0.2.0": *
+  #import "@preview/noteworks:0.3.0": *
   ```
   This single import gives you access to all modules. If you split pages
   out into separate files, start each file with the same import.
@@ -229,11 +230,44 @@ Blocks are organized into three categories:
     $ v = dif x / dif t $
   ]
 ]
+
+== Labels & References
+
+Give a block a `label:` and name it with `@` anywhere in the book. The
+reference reads the way the block's heading does, in the block's own
+colour, and links to it. A number is given by hand as a second positional
+argument; the counter still advances past it.
+
+#theorem("Pythagoras", label: "pythagoras")[
+  In a right triangle with legs $a$, $b$ and hypotenuse $c$, $a^2 + b^2 = c^2$.
+]
+
+#example("Referencing a block", label: "ref-example")[
+  ```typst
+  #theorem("Pythagoras", label: "pythagoras")[ ... ]
+
+  By @pythagoras, the hypotenuse is the longest side.
+  ```
+  By @pythagoras, the hypotenuse is the longest side. From another page the
+  same reference adds where to look: "in Chapter 02.01". A label nobody
+  defined shows as #text(fill: red)[?name] instead of failing the compile.
+]
+
+#note("Numbering scope")[
+  Numbering is off unless `number-blocks: true` is passed to `noteworthy`.
+  `block-numbering` says how much of the address a number carries -- `"page"`
+  (just the count, the default), `"chapter"` (`2.1`) or `"document"`
+  (`1.2.1`) -- and `ref-format: "number-only"` drops the page from every
+  reference. Solutions count within the block they are in: a labelled
+  `#solution` reads as "Solution 1 of @ref-example".
+]
 ]
 #page("All Block Types")[
 = All Block Types
 
 A complete reference of every block type in the Block module.
+Each is numbered here because the demo passes `number-blocks: true`; a
+reference from another page names that page, as @pythagoras does.
 
 == Primary Blocks
 
@@ -550,6 +584,60 @@ Create circles and multi-sided shapes.
   shape.segment(O, A),
   shape.segment(O, B),
   shape.angle(A, O, B, label: $theta$),
+)
+
+== Arcs and Angles by Angle
+
+Both `arc` and `angle` also take angles instead of points, swept
+counterclockwise from the first to the second. An arc given this way needs
+a `radius:`.
+
+```typst
+shape.arc((0, 0), 0deg, 120deg, radius: 2)
+shape.angle(0deg, (0, 0), 60deg, radius: 1, label: $theta$)
+```
+
+#canvas.cartesian-canvas(
+  x-domain: (-1, 4),
+  y-domain: (-1, 3),
+  shape.arc((0, 0), 0deg, 120deg, radius: 2, label: "120°"),
+  shape.angle(0deg, (0, 0), 60deg, radius: 1, label: $theta$),
+  shape.segment((0, 0), (3, 0)),
+)
+
+== Braces, Polylines & Text
+
+#definition("brace")[
+  A curly brace spanning two points, for measuring something.
+  ```typst
+  brace(from, to, label: none, amplitude: 0.4, angle: auto)
+  ```
+  `angle` is a direction on the page (`0deg` right, `90deg` up): the brace
+  leans out to whichever of its two sides points that way.
+]
+
+#definition("polyline")[
+  An open path through points; `close: true` joins the last back to the first.
+  ```typst
+  polyline(p1, p2, p3, ..., label: none, close: false)
+  ```
+]
+
+#definition("text-at")[
+  Any content placed at a coordinate: a note, a formula, an image.
+  ```typst
+  text-at(pos, body, anchor: "center", angle: 0deg, fill: none, frame: none)
+  ```
+]
+
+Points may be given as `(x, y)` tuples wherever a point is expected.
+
+#canvas.cartesian-canvas(
+  x-domain: (-1, 5),
+  y-domain: (-2, 4),
+  shape.polyline((0, 0), (1, 2), (2, 1), (3, 3), (4, 2)),
+  shape.brace((0, -0.5), (4, -0.5), label: $ell$, angle: -90deg),
+  shape.text-at((2, 3.5), [a polyline], frame: "rect"),
 )
 ]
 #page("Intersections & Constructions")[
@@ -934,14 +1022,13 @@ Visualize 3D geometry and vectors.
   Creates a 3D coordinate system with perspective.
   ```typst
   space-canvas(
-    width: 8cm,
+    length: 1cm,   // size of one scene unit
     ..objects
   )
   ```
 ]
 
 #canvas.space-canvas(
-  width: 10cm,
   shape.point(2, 1, z: 3, label: "P"),
 )
 
@@ -950,7 +1037,6 @@ Visualize 3D geometry and vectors.
 Use `point()` with z coordinate for 3D points:
 
 #canvas.space-canvas(
-  width: 10cm,
   shape.point(0, 0, z: 0, label: "O"),
   shape.point(3, 0, z: 0, label: "A"),
   shape.point(0, 3, z: 0, label: "B"),
@@ -969,7 +1055,6 @@ Use `vec()` with 3 components for 3D vectors:
 ]
 
 #canvas.space-canvas(
-  width: 10cm,
   graph.vec((2, 1, 2), label: $arrow(v)$),
   graph.vec((1, 3, 1), label: $arrow(w)$),
 )
@@ -980,6 +1065,71 @@ The space canvas follows the right-hand rule:
 - x-axis points right
 - y-axis points forward
 - z-axis points up
+
+`axis-dir` turns an axis around: `axis-dir: (y: -1)` points $y$ towards the
+viewer instead of away.
+
+== Camera
+
+`azimuth` turns the camera around the $z$-axis and `elevation` lifts it
+above the $x y$-plane. `projection: "perspective"` adds foreshortening, with
+`distance` saying how far the eye is in scene units.
+
+```typst
+space-canvas(azimuth: 40deg, elevation: 25deg, projection: "perspective", distance: 10, ..)
+```
+
+#canvas.space-canvas(
+  azimuth: 40deg,
+  elevation: 25deg,
+  projection: "perspective",
+  distance: 10,
+  shape.point(3, 1, z: 2, label: "P"),
+  shape.segment((0, 0, 0), (3, 1, 2)),
+  shape.segment((3, 1, 0), (3, 1, 2), style: (stroke: (dash: "dashed"))),
+)
+
+== Flat Shapes in Space
+
+Every 2D shape accepts `(x, y, z)` points and goes through the same
+camera: segments, circles, arcs, polygons, polylines, braces and text.
+
+#canvas.space-canvas(
+  shape.polygon((0, 0, 0), (3, 0, 0), (3, 3, 0), (0, 3, 0)),
+  shape.polyline((0, 0, 0), (0, 0, 3), (3, 0, 3)),
+  shape.brace((3, 0, 0), (3, 3, 0), label: "3", angle: -90deg),
+  shape.text-at((1.5, 1.5, 0), [floor]),
+)
+
+== Curves in Space
+
+`graph.parametric` draws a curve in space when its function returns three
+numbers.
+
+#canvas.space-canvas(
+  graph.parametric(t => (2.5 + 1.5 * calc.cos(t), 2.5 + 1.5 * calc.sin(t), t / 3), domain: (0, 4 * calc.pi), label: "helix"),
+)
+
+== Surfaces
+
+#definition("surface")[
+  A parametric surface, drawn as shaded facets sorted back to front.
+  ```typst
+  graph.surface((u, v) => (x, y, z), u-domain: (0, 360), v-domain: (0, 1),
+                u-steps: 24, v-steps: 8, color: auto, shade: true, stroke: none)
+  ```
+  `u` and `v` are handed over in the units of their domains; the default
+  `u-domain` is in degrees, so multiply by `1deg` for the trigonometry.
+]
+
+#canvas.space-canvas(
+  z-domain: (0, 3),
+  graph.surface(
+    (u, v) => (2.5 + v * calc.cos(u * 1deg), 2.5 + v * calc.sin(u * 1deg), 3 - 1.5 * v),
+    v-domain: (0, 2),
+    color: rgb("#4c8ebf").transparentize(30%),
+  ),
+)
 ]
 
 #chapter("Data Module", summary: "Data visualization: tables, series, and curves.")
@@ -1319,6 +1469,10 @@ The Layout module manages document structure, outlining, and global configuratio
   - `font` / `title-font`: Body and heading typefaces.
   - `pad-chapter-id` / `pad-page-id`: Zero-pad numbering (e.g., "01.02").
   - `chapter-name`: The word shown before numbers (e.g., "Chapter").
+  - `number-blocks` / `block-numbering` / `ref-format`: Number blocks so
+    `@label` can name them, and choose how much of the address a number and
+    a reference carry.
+  - `show-solution`: Hide every `solution` for a problems-only edition.
   Every option has a sensible default; pass only what you change.
 ]
 
