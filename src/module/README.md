@@ -29,7 +29,7 @@ This repository contains the core collection of Typst modules used in the [Notew
 Modules are typically installed automatically as part of the Noteworthy framework setup.
 
 ```typst
-#import "@preview/noteworks:0.2.0": *
+#import "@preview/noteworks:0.3.0": *
 ```
 
 For advanced usage or standalone installation, see the [Modules Guide](https://noteworthy.benjaminlee.kr/docs.html#guides/modules).

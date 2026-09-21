@@ -35,6 +35,12 @@
     pad-page-id: default-constants.pad-page-id,
     heading-numbering: default-constants.heading-numbering,
     block-design: default-constants.at("block-design", default: "simple"),
+    // Blocks are numbered so they can be referenced.  `block-numbering' says
+    // how much of a block's address its number carries -- "page", "chapter"
+    // or "document" -- and `ref-format' whether a reference names the page.
+    number-blocks: default-constants.at("number-blocks", default: false),
+    block-numbering: default-constants.at("block-numbering", default: "page"),
+    ref-format: default-constants.at("ref-format", default: "number"),
   ),
   theme-name: lower(default-constants.display-mode),
   theme: schemes.at(lower(default-constants.display-mode), default: schemes.at("noteworthy-dark")),

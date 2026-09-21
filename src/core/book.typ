@@ -19,6 +19,7 @@
 // entries renumbers everything (including the TOC) automatically.
 
 #import "setup.typ": format-chapter-id, format-page-id, nw-config
+#import "xref.typ": nw-position, nw-page-start
 #import "../module/core/cover/mod.typ": chapter-cover, project
 
 #let chapter(title, summary: none) = {
@@ -39,32 +40,13 @@
   show: project.with(
     number: context {
       // Renders in the title block, before this page's own <nw-page>
-      // anchor, so all counted anchors belong to earlier pages.
-      let chapters = query(selector(<chapter-cover>).before(here()))
-      let ch-n = chapters.len()
-      let pages-in-chapter = if ch-n == 0 {
-        query(selector(<nw-page>).before(here()))
-      } else {
-        query(selector(<nw-page>).after(chapters.last().location()).before(here()))
-      }
-      let pg-n = pages-in-chapter.len() + 1
-
-      // Sibling count only drives the zero-pad width of the page part
-      let siblings = if ch-n == 0 {
-        query(<nw-page>).len()
-      } else {
-        let later = query(selector(<chapter-cover>).after(here()))
-        if later.len() > 0 {
-          query(selector(<nw-page>).after(chapters.last().location()).before(later.first().location())).len()
-        } else {
-          query(selector(<nw-page>).after(chapters.last().location())).len()
-        }
-      }
-      let total-ch = query(<chapter-cover>).len()
-      nw-config().chapter-name + " " + format-page-id(str(ch-n) + "." + str(pg-n), siblings, total-ch)
+      // anchor, so the position has to count this page by hand.
+      nw-config().chapter-name + " " + nw-position(offset: 1).pid
     },
     title: title,
   )
   [#std.metadata((title: title)) <nw-page>]
+  // Block counters restart on every page; see xref.typ.
+  nw-page-start()
   body
 }

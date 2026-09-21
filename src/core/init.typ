@@ -15,6 +15,7 @@
 
 #import "./setup.typ": default-config, nw-state
 #import "./scheme.typ": schemes
+#import "./xref.typ": xref-rule
 
 #let noteworthy(
   // Metadata
@@ -40,6 +41,9 @@
   box-margin: auto,
   box-inset: auto,
   block-design: auto,
+  number-blocks: auto, // number blocks so `@label' can name them
+  block-numbering: auto, // "page", "chapter" or "document": how much of the address a number carries
+  ref-format: auto, // "number" names the page a referenced block is on; "number-only" does not
   body,
 ) = {
   let pick(v, d) = if v == auto { d } else { v }
@@ -66,6 +70,9 @@
     pad-page-id: pick(pad-page-id, d.c.pad-page-id),
     heading-numbering: pick(heading-numbering, d.c.heading-numbering),
     block-design: pick(block-design, d.c.block-design),
+    number-blocks: pick(number-blocks, d.c.number-blocks),
+    block-numbering: pick(block-numbering, d.c.block-numbering),
+    ref-format: pick(ref-format, d.c.ref-format),
   )
   let theme-name = lower(pick(theme, d.theme-name))
   let theme-dict = schemes.at(theme-name, default: schemes.at("noteworthy-dark"))
@@ -79,6 +86,9 @@
   )
   set text(font: c.font, size: 11pt, fill: theme-dict.text-main)
   set heading(numbering: c.heading-numbering)
+  // `@label' on a labelled block reads as the block does -- "Theorem 3", or
+  // "Theorem 3 in Chapter 02.01" from another page -- in the block's colour.
+  show ref: xref-rule
   set document(
     title: meta.title,
     author: if type(meta.authors) == array { meta.authors.join(", ") } else { meta.authors },

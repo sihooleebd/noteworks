@@ -33,11 +33,33 @@
     stroke: (paint: theme.at("plot", default: (:)).at("stroke", default: black), thickness: 1pt),
   )
 
-  if obj.style != auto and obj.style != none {
-    base + obj.style
-  } else {
-    base
+  if obj.style == auto or obj.style == none { return base }
+
+  // Merged a level deeper than `+' goes.  Adding dictionaries replaces whole
+  // values, so `style: (stroke: (dash: "dashed"))' threw the theme's paint
+  // and thickness away with it and the line came out in cetz's default black
+  // -- invisible on a dark page.  Saying one part of a stroke now keeps the
+  // rest, which is what asking for a dash alone plainly means.  A stroke
+  // given as a colour or a stroke value replaces, having no parts to keep.
+  let merged = base + obj.style
+  if (type(base.stroke) == dictionary
+      and type(obj.style.at("stroke", default: none)) == dictionary) {
+    merged.stroke = base.stroke + obj.style.stroke
   }
+  merged
+}
+
+/// The colour of a stroke, however it was written
+///
+/// A stroke may be a dictionary, a bare colour (`style: (stroke: red)'), or a
+/// stroke value (`2pt + red'); only the first answers to `.at("paint")', and
+/// asking the others raised "type color has no method `at'".
+#let stroke-paint(st, default: black) = {
+  if st == none { default }
+  else if type(st) == color { st }
+  else if type(st) == stroke { st.paint }
+  else if type(st) == dictionary { st.at("paint", default: default) }
+  else { default }
 }
 
 /// Get fill style for polygons/circles
@@ -145,8 +167,8 @@
     let dy1 = obj.p1.y - obj.vertex.y
     let dx2 = obj.p2.x - obj.vertex.x
     let dy2 = obj.p2.y - obj.vertex.y
-    let start-deg = calc.atan2(dy1, dx1).deg()
-    let end-deg = calc.atan2(dy2, dx2).deg()
+    let start-deg = calc.atan2(dx1, dy1).deg()
+    let end-deg = calc.atan2(dx2, dy2).deg()
     if start-deg < 0 { start-deg += 360 }
     if end-deg < 0 { end-deg += 360 }
     // Strict CCW difference
@@ -612,7 +634,6 @@
 #let draw-arc(obj, theme) = {
   import cetz.draw: *
   let style = get-line-style(obj, theme)
-
   if obj.center.at("z", default: none) == none {
     arc(
       (obj.center.x, obj.center.y),
@@ -623,6 +644,16 @@
       mode: "OPEN",
       anchor: "origin", // Anchor at center, not arc start
     )
+    // `arc' has accepted a label since it was written and never drew one.
+    // Just beyond the curve, on the bisector, which is where it is legible.
+    if obj.at("label", default: none) != none {
+      let mid = (obj.start + obj.end) / 2
+      let r = obj.radius * 1.18
+      content(
+        (obj.center.x + r * calc.cos(mid), obj.center.y + r * calc.sin(mid)),
+        text(fill: stroke-paint(style.stroke), obj.label),
+      )
+    }
   } else {
     // 3D Arc
     let pts = ()
@@ -645,6 +676,110 @@
     }
     line(..pts, stroke: style.stroke)
   }
+}
+
+/// Draw a bare cetz element inside a plot, in data coordinates
+///
+/// A canvas takes our geometry dictionaries, but nothing stopped anyone from
+/// handing it a cetz element straight -- and every plot-based canvas dropped
+/// those without a word.  They are functions rather than dictionaries, and a
+/// plot has to be told to place them in data coordinates, hence `annotate'.
+#let draw-raw(obj) = {
+  if type(obj) == type([]) {
+    panic(
+      "canvas: bare content has nowhere to go -- wrap it in "
+        + "shape.text-at((x, y), [..]) to say where it belongs",
+    )
+  }
+  plot.annotate({ if type(obj) == array { obj } else { (obj,) } })
+}
+
+/// Draw a body at a coordinate
+#let draw-text-at(obj, theme) = {
+  import cetz.draw: *
+  let col = if obj.color == auto {
+    theme.at("plot", default: (:)).at("stroke", default: black)
+  } else { obj.color }
+
+  content(
+    (obj.x, obj.y),
+    text(fill: col, obj.body),
+    anchor: obj.anchor,
+    angle: obj.angle,
+    padding: obj.padding,
+    fill: obj.fill,
+    frame: obj.frame,
+    stroke: none,
+  )
+}
+
+// Which of the two sides the brace goes to.  `angle' names a direction on
+// the page and the side pointing that way wins; the side is measured after
+// projection, so the answer holds whatever the camera is doing.
+#let brace-flip(obj, ax, ay, bx, by) = {
+  let want = obj.at("angle", default: auto)
+  if want == auto {
+    // `flip' said the same thing before `angle' did, and pages written
+    // against it should not have to be rewritten to keep drawing.
+    let old = obj.at("flip", default: none)
+    return if old == none { false } else { old }
+  }
+  let dx = bx - ax
+  let dy = by - ay
+  let len = calc.sqrt(dx * dx + dy * dy)
+  if len == 0 { return false }
+  // cetz puts the spike to the left of from -> to; take the other side when
+  // the wanted direction points away from it.
+  let nx = -dy / len
+  let ny = dx / len
+  nx * calc.cos(want) + ny * calc.sin(want) < 0
+}
+
+/// Draw a path through a list of points
+#let draw-polyline(obj, theme) = {
+  import cetz.draw: *
+  let style = get-line-style(obj, theme)
+  let pts = obj.points.map(p => (p.x, p.y))
+  line(..pts, close: obj.at("close", default: false), stroke: style.stroke)
+  if obj.at("label", default: none) != none {
+    content(pts.last(), text(fill: stroke-paint(style.stroke),
+                             format-label(obj, obj.label)),
+            anchor: "west", padding: 0.12)
+  }
+}
+
+/// Draw a curly brace spanning two points
+#let draw-brace(obj, theme) = {
+import cetz.draw: *
+let style = get-line-style(obj, theme)
+let col = stroke-paint(style.stroke)
+
+let a = (obj.p1.x, obj.p1.y)
+let b = (obj.p2.x, obj.p2.y)
+let flip = brace-flip(obj, a.at(0), a.at(1), b.at(0), b.at(1))
+
+cetz.decorations.brace(
+  a, b,
+  amplitude: obj.amplitude,
+  flip: flip,
+  stroke: style.stroke,
+)
+
+if obj.at("label", default: none) != none {
+  // Out along the brace's own normal, so the label sits clear of the spike
+  // rather than on top of whatever the brace is measuring.
+  let dx = b.at(0) - a.at(0)
+  let dy = b.at(1) - a.at(1)
+  let len = calc.sqrt(dx * dx + dy * dy)
+  let (nx, ny) = if len > 0 { (-dy / len, dx / len) } else { (0, 1) }
+  let sign = if flip { -1 } else { 1 }
+  let push = (obj.amplitude + obj.at("label-offset", default: 0.35)) * sign
+  content(
+    ((a.at(0) + b.at(0)) / 2 + nx * push, (a.at(1) + b.at(1)) / 2 + ny * push),
+    text(fill: col, format-label(obj, obj.label)),
+    anchor: "center",
+  )
+}
 }
 
 /// Draw an angle marker (Always 2D for now, 3D angle markers are hard)
@@ -1393,7 +1528,7 @@
 
     // Extract paint safely
     let text-fill = if type(style.stroke) == dictionary {
-      style.stroke.at("paint", default: black)
+      stroke-paint(style.stroke)
     } else {
       style.stroke
     }
@@ -1443,6 +1578,12 @@
     draw-vec-components-helplines(obj, theme, origin: origin)
   } else if t == "curve" {
     draw-curve-obj(obj, theme)
+  } else if t == "brace" {
+    draw-brace(obj, theme)
+  } else if t == "polyline" {
+    draw-polyline(obj, theme)
+  } else if t == "text" {
+    draw-text-at(obj, theme)
   }
   // Note: func and data-series objects are handled separately in plot context
 }

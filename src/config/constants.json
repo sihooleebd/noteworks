@@ -12,5 +12,8 @@
   "pad-chapter-id": true,
   "pad-page-id": true,
   "heading-numbering": "1.1",
-  "block-design": "modern"
+  "block-design": "modern",
+  "number-blocks": false,
+  "block-numbering": "page",
+  "ref-format": "number"
 }

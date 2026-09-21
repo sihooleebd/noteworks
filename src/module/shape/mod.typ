@@ -25,7 +25,11 @@
   segment-to-ray,
   ray-to-line,
   line-to-ray,
-  line-point-slope
+  line-point-slope,
+  brace,
+  is-brace,
+  polyline,
+  is-polyline
 )
 #import "circle.typ": *
 #import "angle.typ": *

@@ -51,7 +51,7 @@
             font: c.font,
             fill: theme.text-accent,
           )[
-            #c.chapter-name #chap-id
+            #link(ch.location())[#c.chapter-name #chap-id]
           ]
           #h(1fr)
           #text(
@@ -80,9 +80,9 @@
             let page-num = str(counter(page).at(pg.location()).first())
 
             (
-              text(fill: theme.text-muted, font: c.font, weight: "medium")[#c.chapter-name #page-display-id],
+              text(fill: theme.text-muted, font: c.font, weight: "medium")[#link(pg.location())[#c.chapter-name #page-display-id]],
               box(width: 100%)[
-                #text(font: c.font, fill: theme.text-main)[#pg.value.title]
+                #link(pg.location())[#text(font: c.font, fill: theme.text-main)[#pg.value.title]]
                 #box(width: 1fr, repeat[#text(fill: theme.text-muted.transparentize(70%))[. ]])
               ],
               text(fill: theme.text-muted, font: c.font, weight: "medium")[#page-num],

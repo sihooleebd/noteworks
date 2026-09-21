@@ -21,6 +21,11 @@
 #import "space.typ": (
   draw-point-3d, draw-vec-3d, space-canvas as space-canvas-impl,
 )
+// `surface-3d' used to be defined here, which made `canvas' the only module
+// holding object constructors rather than canvases and `draw-' functions.  It
+// now lives with its own kind in `graph', and is re-exported under its old
+// name so existing pages keep working.
+#import "../graph/surface.typ": surface as surface-3d
 #import "blank.typ": blank-canvas as blank-canvas-impl, simple-canvas as simple-canvas-impl
 #import "vector.typ": (
   draw-vector, draw-vector-addition, draw-vector-components, draw-vector-projection,
